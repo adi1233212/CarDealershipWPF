@@ -1,0 +1,73 @@
+﻿<Page x:Class="CarDealershipWPF.Pages.RegisterPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Foreground="White" Title="CarDealership | יצירת חשבון"
+             FocusManager.FocusedElement="{Binding ElementName=FullNameBox}">
+    <Page.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/CarDealershipWPF;component/AuthStyles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <Style TargetType="Border" x:Key="ShortField" BasedOn="{StaticResource Field}">
+                <Setter Property="Height" Value="37"/>
+            </Style>
+            <Style TargetType="Label" BasedOn="{StaticResource FieldLabel}">
+                <Setter Property="FontSize" Value="18"/>
+                <Setter Property="Padding" Value="0,6,0,4"/>
+            </Style>
+            <Style TargetType="Path">
+                <Setter Property="Stroke" Value="{StaticResource Yellow}"/>
+                <Setter Property="StrokeThickness" Value="2"/>
+                <Setter Property="StrokeLineJoin" Value="Round"/>
+                <Setter Property="HorizontalAlignment" Value="Right"/>
+                <Setter Property="VerticalAlignment" Value="Center"/>
+                <Setter Property="Margin" Value="0,0,14,0"/>
+                <Setter Property="IsHitTestVisible" Value="False"/>
+            </Style>
+        </ResourceDictionary>
+    </Page.Resources>
+    <Viewbox Stretch="Uniform">
+        <StackPanel Width="410" Margin="46,19,38,35">
+            <TextBlock Text="יצירת חשבון" FlowDirection="RightToLeft"
+                       FontFamily="Arial" FontWeight="Bold" FontSize="49"/>
+            <TextBlock Text="CarDealership" HorizontalAlignment="Right" FontSize="30"
+                       FontWeight="Black" Foreground="{StaticResource Yellow}" Margin="0,0,0,10"/>
+
+            <Label Content="שם מלא" Target="{Binding ElementName=FullNameBox}"/>
+            <Border Style="{StaticResource ShortField}">
+                <Grid>
+                    <TextBox x:Name="FullNameBox" Style="{StaticResource Input}" CaretBrush="White"/>
+                    <Path Data="M10,1 A5,5 0 1 1 9.99,1 M1,20 Q1,12 10,12 Q19,12 19,20 Z"/>
+                </Grid>
+            </Border>
+            <Label Content="דוא״ל" Target="{Binding ElementName=EmailBox}"/>
+            <Border Style="{StaticResource ShortField}">
+                <Grid>
+                    <TextBox x:Name="EmailBox" Style="{StaticResource Input}" CaretBrush="White"/>
+                    <Path Data="M1,1 H21 V16 H1 Z M1,2 L11,10 L21,2"/>
+                </Grid>
+            </Border>
+            <Label Content="סיסמה" Target="{Binding ElementName=PasswordInput}"/>
+            <Border Style="{StaticResource ShortField}">
+                <Grid>
+                    <PasswordBox x:Name="PasswordInput" Style="{StaticResource Input}" CaretBrush="White"/>
+                    <Path Data="M1,9 H18 V21 H1 Z M4,9 V6 A5.5,5.5 0 0 1 15,6 V9 M9.5,13 V17"/>
+                </Grid>
+            </Border>
+            <Label Content="אימות סיסמה" Target="{Binding ElementName=ConfirmInput}"/>
+            <Border Style="{StaticResource ShortField}">
+                <Grid>
+                    <PasswordBox x:Name="ConfirmInput" Style="{StaticResource Input}" CaretBrush="White"/>
+                    <Path Data="M1,9 H18 V21 H1 Z M4,9 V6 A5.5,5.5 0 0 1 15,6 V9 M5,15 L8,18 L14,12"/>
+                </Grid>
+            </Border>
+            <Button x:Name="CreateAccountButton" Content="יצירת חשבון" Height="45" FontSize="22"
+                    Background="{StaticResource Yellow}" Foreground="Black" Margin="0,24,0,12"
+                    ToolTip="שמירת חשבונות עדיין אינה זמינה" IsEnabled="False" ToolTipService.ShowOnDisabled="True"/>
+            <Button x:Name="BackButton" Content="חזרה להתחברות" Height="45" FontSize="22"
+                    Background="Transparent" Foreground="{StaticResource Yellow}" Click="BackButton_Click"/>
+        </StackPanel>
+    </Viewbox>
+</Page>
+
+
