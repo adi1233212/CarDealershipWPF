@@ -1,0 +1,9 @@
+[
+  {
+    "Name": "CarDealership + API",
+    "Projects": [
+      { "Path": "..\\CarDealership\\WebApplication1\\WebApplication1.csproj", "Action": "Start" },
+      { "Path": "CarDealershipWPF\\CarDealershipWPF.csproj", "Action": "Start" }
+    ]
+  }
+]

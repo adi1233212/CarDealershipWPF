@@ -1,14 +1,11 @@
-﻿using System.Configuration;
-using System.Data;
 using System.Windows;
+using Model;
+using Service;
 
-namespace CarDealershipWPF
+namespace CarDealershipWPF;
+
+public partial class App : Application
 {
-    /// <summary>
-    /// Interaction logic for App.xaml
-    /// </summary>
-    public partial class App : Application
-    {
-    }
-
+    public static AccountService Accounts { get; } = new();
+    public static Account? CurrentUser { get; set; }
 }
