@@ -9,28 +9,48 @@ public partial class LoginPage : Page
     public LoginPage()
     {
         InitializeComponent();
-        EmailBox.TextChanged += InputDirection.UpdateTextDirection;
-        PasswordInput.GotKeyboardFocus += InputDirection.UpdatePasswordDirection;
-        PasswordInput.PreviewKeyDown += InputDirection.UpdatePasswordDirection;
-        Unloaded += (_, _) => PasswordInput.Clear();
     }
 
-    private async void Login_Click(object sender, RoutedEventArgs e)
+    private void EmailBox_TextChanged(object sender, TextChangedEventArgs e)
     {
-        var request = new LoginRequest { Email = EmailBox.Text, Password = PasswordInput.Password };
-        if (App.CurrentUser == null && request.Validate() is string error)
+        EmailBox.FlowDirection = App.GetWritingDirection(EmailBox.Text);
+    }
+
+    private void ForgotLink_Click(object sender, RoutedEventArgs e)
+    {
+        ResetPage page = new ResetPage(this);
+        page.EmailBox.Text = EmailBox.Text;
+        NavigationService.Navigate(page);
+    }
+
+    public void ShowPasswordChanged(string email)
+    {
+        EmailBox.Text = email;
+        Status.Text = "הסיסמה שונתה בהצלחה. אפשר להתחבר";
+    }
+
+    private async void LoginButton_Click(object sender, RoutedEventArgs e)
+    {
+        LoginRequest request = new LoginRequest { Email = EmailBox.Text, Password = PasswordInput.Password };
+        if (App.CurrentUser == null)
         {
-            Status.Text = error;
-            return;
+            string? error = request.Validate();
+            if (error != null)
+            {
+                Status.Text = error;
+                return;
+            }
         }
 
-        LoginButton.IsEnabled = RegisterButton.IsEnabled = false;
+        LoginButton.IsEnabled = false;
+        RegisterButton.IsEnabled = false;
+        ForgotLink.IsEnabled = false;
         Status.Text = "נא להמתין…";
         try
         {
-            AccountResult result = App.CurrentUser == null
-                ? await App.Accounts.Login(request)
-                : await App.Accounts.Logout();
+            AccountResult result;
+            if (App.CurrentUser == null) result = await App.Accounts.Login(request);
+            else result = await App.Accounts.Logout();
 
             PasswordInput.Clear();
             Status.Text = result.Message;
@@ -38,29 +58,40 @@ public partial class LoginPage : Page
 
             App.CurrentUser = result.User;
             bool connected = result.User != null;
-            LoginButton.Content = connected ? "התנתקות" : "התחברות";
-            RegisterButton.Visibility = connected ? Visibility.Collapsed : Visibility.Visible;
-            EmailBox.IsEnabled = PasswordInput.IsEnabled = !connected;
-            if (connected) Status.Text = "התחברת בהצלחה, " + result.User!.Name;
+            if (connected)
+            {
+                LoginButton.Content = "התנתקות";
+                RegisterButton.Visibility = Visibility.Collapsed;
+                ForgotLink.Visibility = RegisterButton.Visibility;
+            }
+            else
+            {
+                LoginButton.Content = "התחברות";
+                RegisterButton.Visibility = Visibility.Visible;
+                ForgotLink.Visibility = RegisterButton.Visibility;
+            }
+            EmailBox.IsEnabled = !connected;
+            PasswordInput.IsEnabled = !connected;
+            if (result.User != null) Status.Text = "התחברת בהצלחה, " + result.User.Name;
         }
         finally
         {
-            LoginButton.IsEnabled = RegisterButton.IsEnabled = true;
+            LoginButton.IsEnabled = true;
+            RegisterButton.IsEnabled = true;
+            ForgotLink.IsEnabled = true;
         }
     }
 
-    private void OpenRegistration(object sender, RoutedEventArgs e)
+    private void RegisterButton_Click(object sender, RoutedEventArgs e)
     {
         Status.Text = "";
-        var page = new RegisterPage();
-        page.Registered += ShowRegisteredEmail;
+        RegisterPage page = new RegisterPage(this);
         NavigationService.Navigate(page);
     }
 
-    private void ShowRegisteredEmail(string email)
+    public void ShowRegisteredEmail(string email)
     {
         EmailBox.Text = email;
-        Status.Text = "החשבון נוצר בהצלחה. אפשר להתחבר כעת";
+        Status.Text = "אם הכתובת חדשה, החשבון נוצר. אפשר להתחבר";
     }
 }
-

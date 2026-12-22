@@ -6,33 +6,41 @@ namespace CarDealershipWPF.Pages;
 
 public partial class RegisterPage : Page
 {
-    public event Action<string>? Registered;
+    // שומרים את מסך ההתחברות שפתח את הדף כדי לעדכן אותו כשחוזרים.
+    private LoginPage? loginPage;
 
     public RegisterPage()
     {
         InitializeComponent();
-        FullNameBox.TextChanged += InputDirection.UpdateTextDirection;
-        EmailBox.TextChanged += InputDirection.UpdateTextDirection;
-        foreach (var box in new[] { PasswordInput, ConfirmInput })
-        {
-            box.GotKeyboardFocus += InputDirection.UpdatePasswordDirection;
-            box.PreviewKeyDown += InputDirection.UpdatePasswordDirection;
-        }
-        Unloaded += (_, _) =>
-        {
-            PasswordInput.Clear();
-            ConfirmInput.Clear();
-        };
     }
 
-    private async void Register_Click(object sender, RoutedEventArgs e)
+    public RegisterPage(LoginPage loginPage) : this()
     {
-        var request = new RegisterRequest
+        this.loginPage = loginPage;
+    }
+
+    private void FullNameBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        FullNameBox.FlowDirection = App.GetWritingDirection(FullNameBox.Text);
+        // שינוי שם או מייל יכול להפוך סיסמה קיימת לקלה לניחוש.
+        if (IsInitialized) PasswordForm.CheckPassword(FullNameBox.Text, EmailBox.Text);
+    }
+
+    private void EmailBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        EmailBox.FlowDirection = App.GetWritingDirection(EmailBox.Text);
+        // שינוי שם או מייל יכול להפוך סיסמה קיימת לקלה לניחוש.
+        if (IsInitialized) PasswordForm.CheckPassword(FullNameBox.Text, EmailBox.Text);
+    }
+
+    private async void CreateAccountButton_Click(object sender, RoutedEventArgs e)
+    {
+        RegisterRequest request = new RegisterRequest
         {
             Name = FullNameBox.Text,
             Email = EmailBox.Text,
-            Password = PasswordInput.Password,
-            ConfirmPassword = ConfirmInput.Password
+            Password = PasswordForm.First.Password,
+            ConfirmPassword = PasswordForm.Second.Password
         };
         string? error = request.Validate();
         if (error != null)
@@ -41,7 +49,8 @@ public partial class RegisterPage : Page
             return;
         }
 
-        CreateAccountButton.IsEnabled = BackButton.IsEnabled = false;
+        CreateAccountButton.IsEnabled = false;
+        BackButton.IsEnabled = false;
         Status.Text = "נא להמתין…";
         try
         {
@@ -52,19 +61,30 @@ public partial class RegisterPage : Page
                 return;
             }
 
-            Registered?.Invoke(request.Email);
-            BackButton_Click(sender, e);
+            if (NavigationService == null) return;
+            if (loginPage != null) loginPage.ShowRegisteredEmail(request.Email);
+            ReturnToLogin();
         }
         finally
         {
-            CreateAccountButton.IsEnabled = BackButton.IsEnabled = true;
+            CreateAccountButton.IsEnabled = true;
+            BackButton.IsEnabled = true;
         }
     }
 
+    private void PasswordForm_PasswordChanged(object sender, RoutedEventArgs e)
+    {
+        Status.Text = "";
+    }
+
     private void BackButton_Click(object sender, RoutedEventArgs e)
+    {
+        ReturnToLogin();
+    }
+
+    private void ReturnToLogin()
     {
         if (NavigationService.CanGoBack) NavigationService.GoBack();
         else NavigationService.Navigate(new LoginPage());
     }
 }
-

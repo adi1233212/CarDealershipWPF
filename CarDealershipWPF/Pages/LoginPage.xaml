@@ -1,10 +1,12 @@
 <Page x:Class="CarDealershipWPF.Pages.LoginPage"
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:local="clr-namespace:CarDealershipWPF.Pages"
       Title="CarDealership | התחברות" Foreground="White" KeepAlive="True">
     <Page.Resources>
         <ResourceDictionary Source="/CarDealershipWPF;component/AuthStyles.xaml"/>
     </Page.Resources>
+    <!-- ה־Viewbox משנה את גודל הטופס כולו באותו יחס ושומר על המרווחים. -->
     <Viewbox>
         <StackPanel Width="410" Margin="40,25">
             <TextBlock Text="ברוכים הבאים" FontSize="48" FontWeight="Bold" HorizontalAlignment="Right"/>
@@ -12,16 +14,22 @@
                        Foreground="{StaticResource Yellow}" HorizontalAlignment="Right" Margin="0,0,0,12"/>
 
             <TextBlock Text="דוא״ל" Style="{StaticResource FieldLabel}"/>
-            <TextBox x:Name="EmailBox" MaxLength="255"/>
+            <TextBox x:Name="EmailBox" TextChanged="EmailBox_TextChanged" MaxLength="255"/>
 
-            <TextBlock Text="סיסמה" Style="{StaticResource FieldLabel}"/>
-            <PasswordBox x:Name="PasswordInput"/>
+            <Grid>
+                <TextBlock Text="סיסמה" Style="{StaticResource FieldLabel}"/>
+                <TextBlock x:Name="ForgotLink" FlowDirection="RightToLeft" HorizontalAlignment="Left"
+                           VerticalAlignment="Center" FontSize="16">
+                    <Hyperlink Foreground="{StaticResource Yellow}" Click="ForgotLink_Click">שכחתי סיסמה?</Hyperlink>
+                </TextBlock>
+            </Grid>
+            <local:PasswordEntry x:Name="PasswordInput"/>
 
             <TextBlock x:Name="Status" MinHeight="28" Margin="0,8,0,0" FontSize="17" FontWeight="Bold"
                        FlowDirection="RightToLeft" TextWrapping="Wrap" Foreground="{StaticResource Yellow}"/>
-            <Button x:Name="LoginButton" Content="התחברות" Click="Login_Click" IsDefault="True"/>
+            <Button x:Name="LoginButton" Content="התחברות" Click="LoginButton_Click" IsDefault="True"/>
             <Button x:Name="RegisterButton" Content="יצירת חשבון" Style="{StaticResource Secondary}"
-                    Click="OpenRegistration"/>
+                    Click="RegisterButton_Click"/>
         </StackPanel>
     </Viewbox>
 </Page>

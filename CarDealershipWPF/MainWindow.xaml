@@ -5,7 +5,7 @@
         Width="1130" Height="666" MinWidth="800" MinHeight="510"
         WindowStartupLocation="CenterScreen" Background="#0A0A0C">
     <Grid>
-        <Grid.Background>
+        <!--<Grid.Background>
             <ImageBrush ImageSource="/Assets/Garage.png" Stretch="UniformToFill" AlignmentX="Left"/>
         </Grid.Background>
         <Grid.ColumnDefinitions>
@@ -29,9 +29,9 @@
                     </Border.Background>
                 </Border>
             </Grid>
-        </Viewbox>
-        <Frame x:Name="MainFrame" Grid.Column="1" NavigationUIVisibility="Hidden"
-               Source="Pages/LoginPage.xaml" JournalOwnership="OwnsJournal"/>
+        </Viewbox>-->
+        <Frame x:Name="PrimaryFrame" Grid.Column="1" NavigationUIVisibility="Hidden"
+               Source="Pages/HomePage.xaml" JournalOwnership="OwnsJournal"/>
     </Grid>
 </Window>
 

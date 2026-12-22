@@ -8,6 +8,7 @@
         <Setter Property="HorizontalAlignment" Value="Right"/>
         <Setter Property="Margin" Value="0,9,0,5"/>
     </Style>
+    <!-- אותה מסגרת משמשת גם לתיבת טקסט וגם לתיבת סיסמה. -->
     <Style x:Key="Input" TargetType="Control">
         <Setter Property="FontSize" Value="18"/>
         <Setter Property="Height" Value="40"/>
@@ -16,6 +17,7 @@
         <Setter Property="Padding" Value="10,0"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="BorderBrush" Value="#B5B5BB"/>
+        <!-- בזמן הקלדה המסגרת מקבלת את הצבע הצהוב של האתר. -->
         <Style.Triggers>
             <Trigger Property="IsKeyboardFocused" Value="True">
                 <Setter Property="BorderBrush" Value="{StaticResource Yellow}"/>
@@ -39,6 +41,7 @@
         <Setter Property="BorderBrush" Value="{StaticResource Yellow}"/>
         <Setter Property="Foreground" Value="Black"/>
     </Style>
+    <!-- הכפתור המשני מקבל את המידות והגופן של הכפתור הראשי. -->
     <Style x:Key="Secondary" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
         <Setter Property="Background" Value="#A0000000"/>
         <Setter Property="Foreground" Value="{StaticResource Yellow}"/>
