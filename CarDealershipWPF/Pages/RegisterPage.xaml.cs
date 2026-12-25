@@ -8,10 +8,13 @@ public partial class RegisterPage : Page
 {
     // שומרים את מסך ההתחברות שפתח את הדף כדי לעדכן אותו כשחוזרים.
     private LoginPage? loginPage;
+    private bool isPageReady = false;
 
     public RegisterPage()
     {
         InitializeComponent();
+        // כל השדות נוצרו ואפשר לבדוק את הסיסמה.
+        isPageReady = true;
     }
 
     public RegisterPage(LoginPage loginPage) : this()
@@ -23,14 +26,20 @@ public partial class RegisterPage : Page
     {
         FullNameBox.FlowDirection = App.GetWritingDirection(FullNameBox.Text);
         // שינוי שם או מייל יכול להפוך סיסמה קיימת לקלה לניחוש.
-        if (IsInitialized) PasswordForm.CheckPassword(FullNameBox.Text, EmailBox.Text);
+        if (isPageReady)
+        {
+            PasswordForm.CheckPassword(FullNameBox.Text, EmailBox.Text);
+        }
     }
 
     private void EmailBox_TextChanged(object sender, TextChangedEventArgs e)
     {
         EmailBox.FlowDirection = App.GetWritingDirection(EmailBox.Text);
         // שינוי שם או מייל יכול להפוך סיסמה קיימת לקלה לניחוש.
-        if (IsInitialized) PasswordForm.CheckPassword(FullNameBox.Text, EmailBox.Text);
+        if (isPageReady)
+        {
+            PasswordForm.CheckPassword(FullNameBox.Text, EmailBox.Text);
+        }
     }
 
     private async void CreateAccountButton_Click(object sender, RoutedEventArgs e)
@@ -42,13 +51,19 @@ public partial class RegisterPage : Page
             Password = PasswordForm.First.Password,
             ConfirmPassword = PasswordForm.Second.Password
         };
-        string? error = request.Validate();
-        if (error != null)
+        string error = request.Validate();
+        if (error.Length > 0)
         {
             Status.Text = error;
-            return;
         }
+        else
+        {
+            await RegisterAccount(request);
+        }
+    }
 
+    private async Task RegisterAccount(RegisterRequest request)
+    {
         CreateAccountButton.IsEnabled = false;
         BackButton.IsEnabled = false;
         Status.Text = "נא להמתין…";
@@ -58,12 +73,12 @@ public partial class RegisterPage : Page
             if (!result.Success)
             {
                 Status.Text = result.Message;
-                return;
             }
-
-            if (NavigationService == null) return;
-            if (loginPage != null) loginPage.ShowRegisteredEmail(request.Email);
-            ReturnToLogin();
+            else if (NavigationService != null)
+            {
+                if (loginPage != null) loginPage.ShowRegisteredEmail(request.Email);
+                ReturnToLogin();
+            }
         }
         finally
         {

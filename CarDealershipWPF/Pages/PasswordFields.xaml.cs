@@ -40,26 +40,28 @@ public partial class PasswordFields : UserControl
         if (First.Password.Length == 0)
         {
             Meter.Visibility = Visibility.Hidden;
-            return;
-        }
-        Meter.Visibility = Visibility.Visible;
-        Bar.Width = 85.0 * check.Strength / 3;
-        if (check.Strength == 1)
-        {
-            Rating.Text = "חלשה";
-            Rating.Foreground = Brushes.Salmon;
-        }
-        else if (check.Strength == 2)
-        {
-            Rating.Text = "בינונית";
-            Rating.Foreground = Brushes.Orange;
         }
         else
         {
-            Rating.Text = "חזקה";
-            Rating.Foreground = Brushes.LightGreen;
+            Meter.Visibility = Visibility.Visible;
+            Bar.Width = 85.0 * check.Strength / 3;
+            if (check.Strength == 1)
+            {
+                Rating.Text = "חלשה";
+                Rating.Foreground = Brushes.Salmon;
+            }
+            else if (check.Strength == 2)
+            {
+                Rating.Text = "בינונית";
+                Rating.Foreground = Brushes.Orange;
+            }
+            else
+            {
+                Rating.Text = "חזקה";
+                Rating.Foreground = Brushes.LightGreen;
+            }
+            Bar.Background = Rating.Foreground;
         }
-        Bar.Background = Rating.Foreground;
     }
 
     private void ShowRule(TextBlock line, bool ok, string text)

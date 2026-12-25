@@ -44,23 +44,27 @@ public partial class ResetPage : Page
     private async Task SendCode(bool resend = false)
     {
         EmailRequest request = new EmailRequest { Email = EmailBox.Text };
-        string? error = request.Validate();
-        if (error != null)
+        string error = request.Validate();
+        if (error.Length > 0)
         {
             Status.Text = error;
-            return;
         }
-        Status.Text = "בודקים את הבקשה…";
-        AccountResult result = await App.Accounts.Forgot(request);
-        Status.Text = result.Message;
-        if (!result.Success) return;
-        if (resend) Status.Text = "אפשר לקבל קוד חדש פעם בדקה. בדקו גם בתיקיית הספאם";
-        EmailBox.Text = request.Email;
-        EmailBox.IsReadOnly = true;
-        CodeBox.Clear();
-        CodePanel.Visibility = Visibility.Visible;
-        ResendButton.Visibility = Visibility.Visible;
-        NextButton.Content = "אימות קוד";
+        else
+        {
+            Status.Text = "בודקים את הבקשה…";
+            AccountResult result = await App.Accounts.Forgot(request);
+            Status.Text = result.Message;
+            if (result.Success)
+            {
+                if (resend) Status.Text = "אפשר לקבל קוד חדש פעם בדקה. בדקו גם בתיקיית הספאם";
+                EmailBox.Text = request.Email;
+                EmailBox.IsReadOnly = true;
+                CodeBox.Clear();
+                CodePanel.Visibility = Visibility.Visible;
+                ResendButton.Visibility = Visibility.Visible;
+                NextButton.Content = "אימות קוד";
+            }
+        }
     }
 
     private async void ResendButton_Click(object sender, RoutedEventArgs e)
@@ -82,46 +86,51 @@ public partial class ResetPage : Page
         if (request.Code.Length != 8)
         {
             Status.Text = "יש להזין קוד בן 8 ספרות";
-            return;
         }
-        AccountResult result = await App.Accounts.VerifyCode(request);
-        CodeBox.Clear();
-        Status.Text = result.Message;
-        if (!result.Success || string.IsNullOrEmpty(result.ResetToken)) return;
-
-        // האישור נשמר בדף בלבד ולא נכתב לקובץ.
-        token = result.ResetToken;
-        verifiedName = "";
-        if (result.VerifiedName != null) verifiedName = result.VerifiedName;
-        CodePanel.Visibility = Visibility.Collapsed;
-        ResendButton.Visibility = Visibility.Collapsed;
-        PasswordForm.CheckPassword(verifiedName, EmailBox.Text);
-        PasswordForm.Visibility = Visibility.Visible;
-        NextButton.Content = "שמירת סיסמה חדשה";
+        else
+        {
+            AccountResult result = await App.Accounts.VerifyCode(request);
+            CodeBox.Clear();
+            Status.Text = result.Message;
+            if (result.Success && !string.IsNullOrEmpty(result.ResetToken))
+            {
+                // האישור נשמר בדף בלבד ולא נכתב לקובץ.
+                token = result.ResetToken;
+                verifiedName = "";
+                if (result.VerifiedName != null) verifiedName = result.VerifiedName;
+                CodePanel.Visibility = Visibility.Collapsed;
+                ResendButton.Visibility = Visibility.Collapsed;
+                PasswordForm.CheckPassword(verifiedName, EmailBox.Text);
+                PasswordForm.Visibility = Visibility.Visible;
+                NextButton.Content = "שמירת סיסמה חדשה";
+            }
+        }
     }
 
     private async Task ChangePassword()
     {
         PasswordCheck check = new PasswordCheck(PasswordForm.First.Password, PasswordForm.Second.Password,
             verifiedName, EmailBox.Text);
-        if (check.Error != null)
+        if (check.Error.Length > 0)
         {
             Status.Text = check.Error;
-            return;
         }
-        ResetRequest request = new ResetRequest
+        else
         {
-            Email = EmailBox.Text,
-            Password = PasswordForm.First.Password,
-            ConfirmPassword = PasswordForm.Second.Password,
-            Token = token
-        };
-        AccountResult result = await App.Accounts.ResetPassword(request);
-        Status.Text = result.Message;
-        if (result.Success && NavigationService != null)
-        {
-            if (loginPage != null) loginPage.ShowPasswordChanged(EmailBox.Text);
-            ReturnToLogin();
+            ResetRequest request = new ResetRequest
+            {
+                Email = EmailBox.Text,
+                Password = PasswordForm.First.Password,
+                ConfirmPassword = PasswordForm.Second.Password,
+                Token = token
+            };
+            AccountResult result = await App.Accounts.ResetPassword(request);
+            Status.Text = result.Message;
+            if (result.Success && NavigationService != null)
+            {
+                if (loginPage != null) loginPage.ShowPasswordChanged(EmailBox.Text);
+                ReturnToLogin();
+            }
         }
     }
 

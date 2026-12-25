@@ -32,16 +32,25 @@ public partial class LoginPage : Page
     private async void LoginButton_Click(object sender, RoutedEventArgs e)
     {
         LoginRequest request = new LoginRequest { Email = EmailBox.Text, Password = PasswordInput.Password };
+        string error = "";
+        // בודקים את הפרטים רק בכניסה. ביציאה אין צורך בסיסמה.
         if (App.CurrentUser == null)
         {
-            string? error = request.Validate();
-            if (error != null)
-            {
-                Status.Text = error;
-                return;
-            }
+            error = request.Validate();
         }
 
+        if (error.Length > 0)
+        {
+            Status.Text = error;
+        }
+        else
+        {
+            await LoginOrLogout(request);
+        }
+    }
+
+    private async Task LoginOrLogout(LoginRequest request)
+    {
         LoginButton.IsEnabled = false;
         RegisterButton.IsEnabled = false;
         ForgotLink.IsEnabled = false;
@@ -54,25 +63,26 @@ public partial class LoginPage : Page
 
             PasswordInput.Clear();
             Status.Text = result.Message;
-            if (!result.Success) return;
-
-            App.CurrentUser = result.User;
-            bool connected = result.User != null;
-            if (connected)
+            if (result.Success)
             {
-                LoginButton.Content = "התנתקות";
-                RegisterButton.Visibility = Visibility.Collapsed;
-                ForgotLink.Visibility = RegisterButton.Visibility;
+                App.CurrentUser = result.User;
+                bool connected = result.User != null;
+                if (connected)
+                {
+                    LoginButton.Content = "התנתקות";
+                    RegisterButton.Visibility = Visibility.Collapsed;
+                    ForgotLink.Visibility = RegisterButton.Visibility;
+                }
+                else
+                {
+                    LoginButton.Content = "התחברות";
+                    RegisterButton.Visibility = Visibility.Visible;
+                    ForgotLink.Visibility = RegisterButton.Visibility;
+                }
+                EmailBox.IsEnabled = !connected;
+                PasswordInput.IsEnabled = !connected;
+                if (result.User != null) Status.Text = "התחברת בהצלחה, " + result.User.Name;
             }
-            else
-            {
-                LoginButton.Content = "התחברות";
-                RegisterButton.Visibility = Visibility.Visible;
-                ForgotLink.Visibility = RegisterButton.Visibility;
-            }
-            EmailBox.IsEnabled = !connected;
-            PasswordInput.IsEnabled = !connected;
-            if (result.User != null) Status.Text = "התחברת בהצלחה, " + result.User.Name;
         }
         finally
         {
